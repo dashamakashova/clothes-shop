@@ -1,9 +1,5 @@
 package ru.dvmakashova.entity;
 
-import ru.dvmakashova.ex.NotEnoughStockException;
-import ru.dvmakashova.ex.ValidationException;
-import ru.dvmakashova.util.StringUtils;
-
 /** Изделие собственного производства. */
 public class Garment {
 
@@ -14,22 +10,14 @@ public class Garment {
     private final int price;
     private int quantity;
 
+    /** Для нового изделия: id выдаст база данных при сохранении. */
     public Garment(String name, Category category, String size, int price, int quantity) {
-        if (StringUtils.isNullOrBlank(name)) {
-            throw new ValidationException("Название не может быть пустым");
-        }
-        if (category == null) {
-            throw new ValidationException("Категория обязательна");
-        }
-        if (StringUtils.isNullOrBlank(size)) {
-            throw new ValidationException("Размер не может быть пустым");
-        }
-        if (price <= 0) {
-            throw new ValidationException("Цена должна быть больше нуля");
-        }
-        if (quantity < 0) {
-            throw new ValidationException("Количество не может быть отрицательным");
-        }
+        this(null, name, category, size, price, quantity);
+    }
+
+    /** Для изделия, которое уже лежит в базе. */
+    public Garment(Long id, String name, Category category, String size, int price, int quantity) {
+        this.id = id;
         this.name = name;
         this.category = category;
         this.size = size;
@@ -65,26 +53,7 @@ public class Garment {
         return quantity;
     }
 
-    public StockLevel getStockLevel() {
-        return StockLevel.of(quantity);
-    }
-
-    public void sell(int amount) {
-        checkPositive(amount);
-        if (amount > quantity) {
-            throw new NotEnoughStockException(amount, quantity);
-        }
-        quantity -= amount;
-    }
-
-    public void restock(int amount) {
-        checkPositive(amount);
-        quantity += amount;
-    }
-
-    private static void checkPositive(int amount) {
-        if (amount <= 0) {
-            throw new ValidationException("Количество должно быть больше нуля");
-        }
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
     }
 }
