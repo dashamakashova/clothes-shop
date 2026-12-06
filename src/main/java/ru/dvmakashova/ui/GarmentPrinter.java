@@ -1,6 +1,7 @@
 package ru.dvmakashova.ui;
 
 import ru.dvmakashova.entity.Garment;
+import ru.dvmakashova.entity.StockLevel;
 
 import java.util.List;
 
@@ -21,7 +22,7 @@ public class GarmentPrinter {
                 garment.getSize(),
                 garment.getPrice(),
                 garment.getQuantity(),
-                garment.getStockLevel().getTitle()));
+                StockLevel.of(garment.getQuantity()).getTitle()));
     }
 
     public void printAll(List<Garment> garments) {
