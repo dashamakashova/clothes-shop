@@ -10,11 +10,17 @@ public class GarmentValidator {
         if (StringUtils.isNullOrBlank(name)) {
             throw new ValidationException("Название не может быть пустым");
         }
+        if (name.trim().length() > 100) {
+            throw new ValidationException("Название должно содержать не более 100 символов");
+        }
         if (category == null) {
             throw new ValidationException("Категория обязательна");
         }
         if (StringUtils.isNullOrBlank(size)) {
             throw new ValidationException("Размер не может быть пустым");
+        }
+        if (size.trim().length() > 20) {
+            throw new ValidationException("Размер должен содержать не более 20 символов");
         }
         if (price <= 0) {
             throw new ValidationException("Цена должна быть больше нуля");
