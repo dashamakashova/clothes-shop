@@ -1,0 +1,30 @@
+<%@ page pageEncoding="UTF-8" %>
+<c:url var="catalogUrl" value="/garments"/>
+<c:url var="addUrl" value="/garments/add"/>
+<c:url var="lowUrl" value="/garments">
+    <c:param name="low" value="true"/>
+</c:url>
+<c:url var="cssUrl" value="/css/style.css"/>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Магазин одежды</title>
+    <link rel="stylesheet" href="${cssUrl}">
+</head>
+<body>
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="${catalogUrl}">Магазин одежды</a>
+        <nav aria-label="Главное меню">
+            <a href="${catalogUrl}">Каталог</a>
+            <a href="${lowUrl}">Низкие остатки</a>
+            <a href="${addUrl}">Добавить товар</a>
+        </nav>
+    </div>
+</header>
+<main class="container">
+    <c:if test="${not empty notice}">
+        <div class="notice" role="status"><c:out value="${notice}"/></div>
+    </c:if>
