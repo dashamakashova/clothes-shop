@@ -6,10 +6,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 
 COPY build.gradle.kts settings.gradle.kts ./
 COPY src ./src
+RUN gradle war --no-daemon --stacktrace
 
-RUN gradle installDist --no-daemon --stacktrace
-
-FROM eclipse-temurin:17-jre
-WORKDIR /app
-COPY --from=builder /app/build/install/clothes-shop ./
-ENTRYPOINT ["/app/bin/clothes-shop"]
+FROM tomcat:10.1-jre17-temurin
+COPY --from=builder /app/build/libs/clothes-shop.war /usr/local/tomcat/webapps/clothes-shop.war
+EXPOSE 8080
