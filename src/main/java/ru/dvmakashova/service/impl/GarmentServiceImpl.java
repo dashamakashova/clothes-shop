@@ -5,6 +5,7 @@ import ru.dvmakashova.entity.Garment;
 import ru.dvmakashova.entity.StockLevel;
 import ru.dvmakashova.ex.EntityNotFoundException;
 import ru.dvmakashova.ex.NotEnoughStockException;
+import ru.dvmakashova.ex.ValidationException;
 import ru.dvmakashova.repository.GarmentRepository;
 import ru.dvmakashova.service.GarmentService;
 import ru.dvmakashova.service.GarmentValidator;
@@ -38,29 +39,37 @@ public class GarmentServiceImpl implements GarmentService {
     }
 
     @Override
-    public void delete(Long id) {
+    public synchronized void delete(Long id) {
         if (!repository.deleteById(id)) {
             throw new EntityNotFoundException(id);
         }
     }
 
     @Override
-    public int sell(Long id, int amount) {
+    public synchronized int sell(Long id, int amount) {
         validator.validateAmount(amount);
         Garment garment = getById(id);
         if (amount > garment.getQuantity()) {
             throw new NotEnoughStockException(amount, garment.getQuantity());
         }
+        long total = (long) garment.getPrice() * amount;
+        if (total > Integer.MAX_VALUE) {
+            throw new ValidationException("Сумма продажи слишком велика");
+        }
         garment.setQuantity(garment.getQuantity() - amount);
         repository.save(garment);
-        return garment.getPrice() * amount;
+        return (int) total;
     }
 
     @Override
-    public Garment restock(Long id, int amount) {
+    public synchronized Garment restock(Long id, int amount) {
         validator.validateAmount(amount);
         Garment garment = getById(id);
-        garment.setQuantity(garment.getQuantity() + amount);
+        long quantity = (long) garment.getQuantity() + amount;
+        if (quantity > Integer.MAX_VALUE) {
+            throw new ValidationException("Слишком большое количество изделий");
+        }
+        garment.setQuantity((int) quantity);
         return repository.save(garment);
     }
 

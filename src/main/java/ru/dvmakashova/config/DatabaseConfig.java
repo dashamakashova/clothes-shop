@@ -4,8 +4,6 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import ru.dvmakashova.ex.DatabaseException;
 
-import javax.sql.DataSource;
-
 public class DatabaseConfig {
 
     private static final String URL_VARIABLE = "DB_URL";
@@ -19,8 +17,9 @@ public class DatabaseConfig {
     private static final int MAX_POOL_SIZE = 5;
     private static final long CONNECTION_TIMEOUT_MS = 5000;
 
-    public DataSource createDataSource() {
+    public HikariDataSource createDataSource() {
         HikariConfig config = new HikariConfig();
+        config.setDriverClassName("org.postgresql.Driver");
         config.setJdbcUrl(readVariable(URL_VARIABLE, DEFAULT_URL));
         config.setUsername(readVariable(USERNAME_VARIABLE, DEFAULT_USERNAME));
         config.setPassword(readVariable(PASSWORD_VARIABLE, DEFAULT_PASSWORD));
